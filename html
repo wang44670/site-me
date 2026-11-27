@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日一签 · 轻盈卡片</title>
+    <!-- 柔和的风格，简单但有趣的小组件 -->
+    <style>
+        /* 全局重置与基调 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(145deg, #f9f3e8 0%, #f0e7db 100%);
+            font-family: 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif;
+            padding: 1.5rem;
+        }
+
+        /* 主卡片 —— 有微微的悬浮感 */
+        .quote-card {
+            max-width: 620px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 3.5rem 1.5rem 3.5rem 1.5rem;
+            box-shadow: 
+                0 20px 35px -8px rgba(0, 0, 0, 0.15),
+                0 0 0 1px rgba(255, 255, 255, 0.6) inset,
+                0 0 0 1px rgba(180, 150, 120, 0.15) inset;
+            padding: 2.5rem 2.2rem;
+            transition: transform 0.3s ease, box-shadow 0.4s ease;
+            border: 1px solid rgba(255, 245, 235, 0.7);
+            color: #2e2a27;
+        }
+
+        .quote-card:hover {
+            transform: translateY(-6px) scale(1.01);
+            box-shadow: 
+                0 30px 45px -12px rgba(80, 60, 40, 0.25),
+                0 0 0 1px rgba(255, 255, 255, 0.8) inset,
+                0 0 0 1px rgba(180, 130, 90, 0.2) inset;
+        }
+
+        /* 装饰性引号标记，用伪元素实现 */
+        .quote-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quote-card::before {
+            content: "“";
+            position: absolute;
+            top: -0.3rem;
+            left: 1.2rem;
+            font-size: 8rem;
+            line-height: 1;
+            color: rgba(200, 170, 140, 0.25);
+            font-family: 'Georgia', 'Times New Roman', serif;
+            pointer-events: none;
+            transition: color 0.3s;
+        }
+
+        .quote-card::after {
+            content: "”";
+            position: absolute;
+            bottom: -2rem;
+            right: 1.2rem;
+            font-size: 8rem;
+            line-height: 1;
+            color: rgba(200, 170, 140, 0.2);
+            font-family: 'Georgia', 'Times New Roman', serif;
+            pointer-events: none;
+            transition: color 0.3s;
+        }
+
+        .quote-card:hover::before,
+        .quote-card:hover::after {
+            color: rgba(180, 140, 100, 0.4);
+        }
+
+        /* 顶部小标签 - 有手写感 */
+        .tagline {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .badge {
+            background: #d9c8b2;
+            color: #3e2e1f;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            padding: 0.4rem 1rem;
+            border-radius: 30px;
+            box-shadow: 0 2px 6px rgba(150, 120, 90, 0.15);
+            border: 1px solid #f0e2d0;
+            text-transform: uppercase;
+            backdrop-filter: blur(2px);
+        }
+
+        .badge i {
+            font-style: normal;
+            margin-right: 6px;
+            opacity: 0.7;
+        }
+
+        /* 主要内容块 */
+        .quote-content {
+            padding: 0.5rem 0.2rem 0.2rem;
+        }
+
+        .quote-text {
+            font-size: 1.9rem;
+            font-weight: 430;
+            line-height: 1.4;
+            letter-spacing: -0.01em;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 2;
+            color: #2d2824;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+            word-break: break-word;
+            font-family: 'Georgia', 'Times New Roman', 'Songti SC', serif;
+        }
+
+        .quote-text span {
+            background: linear-gradient(120deg, #f3e3d0 0%, #f3e3d0 40%, transparent 80%);
+            background-repeat: no-repeat;
+            background-size: 100% 0.3em;
+            background-position: 0 88%;
+        }
+
+        /* 作者/来源区域 */
+        .author-section {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            margin-top: 1.8rem;
+            border-top: 1px dashed #dacbbc;
+            padding-top: 1.4rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .avatar-icon {
+            width: 42px;
+            height: 42px;
+            background: #cbb59b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fefaf5;
+            font-size: 1.3rem;
+            font-weight: 400;
+            box-shadow: 0 4px 8px rgba(120, 90, 60, 0.15);
+            border: 2px solid #ffffffbb;
+            transition: transform 0.2s;
+        }
+
+        .quote-card:hover .avatar-icon {
+            transform: rotate(3deg) scale(1.05);
+        }
+
+        .author-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .author-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #3e332a;
+            letter-spacing: 0.2px;
+        }
+
+        .author-title {
+            font-size: 0.85rem;
+            color: #7b6b5c;
+            margin-top: 2px;
+        }
+
+        /* 底部按钮 - 可互动 */
+        .action-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 1.6rem;
+            gap: 0.8rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .refresh-btn {
+            background: #e5d6c4;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.4rem;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #3c2f24;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 8px rgba(140, 110, 80, 0.1);
+            border: 1px solid #fff6ec;
+            letter-spacing: 0.3px;
+            font-family: inherit;
+        }
+
+        .refresh-btn:hover {
+            background: #dac9b5;
+            box-shadow: 0 8px 14px rgba(120, 90, 60, 0.15);
+            transform: scale(1.02);
+        }
+
+        .refresh-btn:active {
+            transform: scale(0.97);
+            background: #cdb9a2;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .refresh-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: #3c2f24;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: transform 0.3s ease;
+        }
+
+        .refresh-btn:hover svg {
+            transform: rotate(60deg);
+        }
+
+        /* 小装饰 - 柔软的光晕 */
+        .glow {
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, rgba(243, 221, 196, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 响应式 */
+        @media (max-width: 480px) {
+            .quote-card {
+                padding: 2rem 1.5rem;
+                border-radius: 2.2rem 0.8rem 2.2rem 0.8rem;
+            }
+
+            .quote-text {
+                font-size: 1.5rem;
+            }
+
+            .quote-card::before,
+            .quote-card::after {
+                font-size: 5rem;
+            }
+
+            .refresh-btn {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.85rem;
+            }
+
+            .avatar-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 1.1rem;
+            }
+
+            .author-name {
+                font-size: 1rem;
+            }
+        }
+
+        /* 减少动效偏好 */
+        @media (prefers-reduced-motion: reduce) {
+            .quote-card, .refresh-btn, .avatar-icon, .refresh-btn svg {
+                transition: none;
+            }
+
+            .quote-card:hover {
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quote-card">
+        <!-- 装饰性柔光 -->
+        <div class="glow"></div>
+
+        <!-- 顶部小标签 -->
+        <div class="tagline">
+            <div class="badge">
+                <i>✦</i> 今日推荐
+            </div>
+        </div>
+
+        <!-- 引用内容区 -->
+        <div class="quote-content">
+            <div class="quote-text" id="quoteText">
+                生活不是等待风暴过去，<br>而是学会在雨中起舞。
+            </div>
+
+            <!-- 作者信息 -->
+            <div class="author-section">
+                <div class="avatar-icon">✎</div>
+                <div class="author-info">
+                    <span class="author-name" id="authorName">维维安·格林</span>
+                    <span class="author-title" id="authorTitle">作家 · 生活观察者</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部操作按钮，点击可以切换句子 -->
+        <div class="action-row">
+            <button class="refresh-btn" id="refreshQuote" aria-label="换一句">
+                <svg viewBox="0 0 24 24" width="18" height="18">
+                    <path d="M23 4v6h-6M1 20v-6h6" />
+                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+                </svg>
+                换一句
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 一组美好的句子和对应的作者信息
+        const quotes = [
+            {
+                text: '生活不是等待风暴过去，<br>而是学会在雨中起舞。',
+                author: '维维安·格林',
+                title: '作家 · 生活观察者'
+            },
+            {
+                text: '你不需要看到整个楼梯，<br>只要迈出第一步。',
+                author: '马丁·路德·金',
+                title: '民权运动领袖'
+            },
+            {
+                text: '细节在于观察，<br>成功在于积累。',
+                author: '爱默生',
+                title: '思想家 · 散文家'
+            },
+            {
+                text: '时间是一只藏在黑暗中的温柔手，<br>在你一出神一恍惚之间，物走星移。',
+                author: '龙应台',
+                title: '作家'
+            },
+            {
+                text: '万物皆有裂痕，<br>那是光照进来的地方。',
+                author: '莱昂纳德·科恩',
+                title: '音乐人 · 诗人'
+            },
+            {
+                text: '如果冬天来了，<br>春天还会远吗？',
+                author: '雪莱',
+                title: '浪漫主义诗人'
+            },
+            {
+                text: '保持饥饿，保持愚蠢。',
+                author: '斯图尔特·布兰德',
+                title: '《全球概览》创办人'
+            },
+            {
+                text: '你必须成为你希望在世界上看到的改变。',
+                author: '甘地',
+                title: '印度国父'
+            }
+        ];
+
+        // 获取 DOM 元素
+        const quoteText = document.getElementById('quoteText');
+        const authorName = document.getElementById('authorName');
+        const authorTitle = document.getElementById('authorTitle');
+        const refreshBtn = document.getElementById('refreshQuote');
+
+        // 当前索引，可以从0开始，也可以随机
+        let currentIndex = 0;
+
+        // 更新卡片内容
+        function updateQuote(index) {
+            // 确保索引在范围内 (也可以用取模循环)
+            const safeIndex = (index + quotes.length) % quotes.length;
+            const quote = quotes[safeIndex];
+
+            // 用 innerHTML 允许简单的换行 <br>
+            quoteText.innerHTML = quote.text;
+            authorName.textContent = quote.author;
+            authorTitle.textContent = quote.title;
+
+            // 更新索引记录
+            currentIndex = safeIndex;
+        }
+
+        // 随机换一句（但尽量不和当前重复，如果只有一条也没关系）
+        function getRandomDifferentIndex(current) {
+            if (quotes.length <= 1) return 0;
+            let newIndex;
+            do {
+                newIndex = Math.floor(Math.random() * quotes.length);
+            } while (newIndex === current);
+            return newIndex;
+        }
+
+        // 按钮点击事件 —— 随机切换
+        refreshBtn.addEventListener('click', () => {
+            const nextIndex = getRandomDifferentIndex(currentIndex);
+            updateQuote(nextIndex);
+        });
+
+        // 初始化：随机展示一条句子，更有新鲜感
+        (function init() {
+            const randomStart = Math.floor(Math.random() * quotes.length);
+            updateQuote(randomStart);
+        })();
+
+        // 可选：增加键盘可访问性，但按钮本身支持回车/空格，不需要额外处理。
+        // 添加一点小彩蛋：双击卡片也可以切换（提高趣味性）
+        const card = document.querySelector('.quote-card');
+        card.addEventListener('dblclick', () => {
+            const nextIndex = getRandomDifferentIndex(currentIndex);
+            updateQuote(nextIndex);
+        });
+
+    </script>
+</body>
+                      </html>
